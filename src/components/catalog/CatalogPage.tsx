@@ -369,6 +369,11 @@ const buildSearchConditionsForTerm = async (
       },
     },
     {
+      originalSku: {
+        like: searchTerm,
+      },
+    },
+    {
       manufacturerCode: {
         like: searchTerm,
       },
