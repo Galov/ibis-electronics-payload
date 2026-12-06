@@ -81,7 +81,8 @@ export async function reconcileMerchantPage(
     // The product pass adds only products with no Merchant entry.
     for (const productId of ids) {
       await req.payload.jobs.queue({
-        task: 'syncMerchantProduct', queue: 'merchant', input: { productId }, req: tx,
+        task: 'syncMerchantProduct', queue: 'merchant', input: { productId },
+        meta: { merchantScanId: run.id }, req: tx,
       })
     }
     const nextPhase = result.hasNextPage ? phase : phase === 'entries' ? 'products' : 'completed'
