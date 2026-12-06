@@ -86,6 +86,7 @@ export interface Config {
     'catalog-sync-batch-runs': CatalogSyncBatchRun;
     'romania-update-streams': RomaniaUpdateStream;
     'merchant-sync-entries': MerchantSyncEntry;
+    'merchant-daily-scans': MerchantDailyScan;
     addresses: Address;
     products: Product;
     carts: Cart;
@@ -119,6 +120,7 @@ export interface Config {
     'catalog-sync-batch-runs': CatalogSyncBatchRunsSelect<false> | CatalogSyncBatchRunsSelect<true>;
     'romania-update-streams': RomaniaUpdateStreamsSelect<false> | RomaniaUpdateStreamsSelect<true>;
     'merchant-sync-entries': MerchantSyncEntriesSelect<false> | MerchantSyncEntriesSelect<true>;
+    'merchant-daily-scans': MerchantDailyScansSelect<false> | MerchantDailyScansSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
@@ -1345,6 +1347,20 @@ export interface MerchantSyncEntry {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merchant-daily-scans".
+ */
+export interface MerchantDailyScan {
+  id: string;
+  day: string;
+  phase: 'entries' | 'products' | 'completed';
+  cursor?: string | null;
+  queued: number;
+  completedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1544,6 +1560,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'merchant-sync-entries';
         value: string | MerchantSyncEntry;
+      } | null)
+    | ({
+        relationTo: 'merchant-daily-scans';
+        value: string | MerchantDailyScan;
       } | null)
     | ({
         relationTo: 'addresses';
@@ -2064,6 +2084,19 @@ export interface MerchantSyncEntriesSelect<T extends boolean = true> {
   reason?: T;
   error?: T;
   googleStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merchant-daily-scans_select".
+ */
+export interface MerchantDailyScansSelect<T extends boolean = true> {
+  day?: T;
+  phase?: T;
+  cursor?: T;
+  queued?: T;
+  completedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2952,6 +2985,7 @@ export interface TaskSyncMerchantProduct {
  */
 export interface TaskReconcileMerchantProducts {
   input: {
+    runId?: string | null;
     cursor?: string | null;
     phase?: ('products' | 'entries') | null;
   };

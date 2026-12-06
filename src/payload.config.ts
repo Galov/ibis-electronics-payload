@@ -63,6 +63,7 @@ import { PricingSettings } from '@/globals/PricingSettings'
 import { PrivacyPage } from '@/globals/PrivacyPage'
 import { ShopPage } from '@/globals/ShopPage'
 import { TermsPage } from '@/globals/TermsPage'
+import { MerchantDailyScans } from './collections/MerchantDailyScans'
 import { plugins } from './plugins'
 
 const filename = fileURLToPath(import.meta.url)
@@ -104,6 +105,7 @@ export default buildConfig({
     CatalogSyncBatchRuns,
     RomaniaUpdateStreams,
     MerchantSyncEntries,
+    MerchantDailyScans,
   ],
   db: mongooseAdapter({
     url: process.env.DATABASE_URL || '',

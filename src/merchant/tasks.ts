@@ -2,7 +2,7 @@ import { catalogSourceLocale } from '@/i18n/catalogSource'
 import { withMerchantJobActivity } from './jobActivity'
 import { createHash } from 'node:crypto'
 import type { PayloadRequest, TaskConfig } from 'payload'
-import { publicProductWhere } from '@/access/publicProductWhere'
+import { reconcileMerchantPage, type MerchantScanInput } from './reconcile'
 import { merchantClient, merchantEnabled, MerchantAPIError } from './client'
 import { buildMerchantInput } from './productInput'
 
@@ -125,12 +125,13 @@ export const merchantProductTask: TaskConfig<{
 }
 
 export const merchantReconcileTask: TaskConfig<{
-  input: { cursor?: string; phase?: 'products' | 'entries' }
+  input: MerchantScanInput
   output: { queued: number }
 }> = {
   slug: 'reconcileMerchantProducts',
   label: 'Проверка и обновяване на Merchant каталога',
   inputSchema: [
+    { name: 'runId', type: 'text' },
     { name: 'cursor', type: 'text' },
     { name: 'phase', type: 'select', options: ['products', 'entries'] },
   ],
@@ -146,37 +147,7 @@ export const merchantReconcileTask: TaskConfig<{
       },
     },
   ],
-  handler: async ({ input, req, job }) => withMerchantJobActivity(String(job.id), async () => {
-    if (!merchantEnabled()) return { output: { queued: 0 } }
-    const phase = input.phase || 'products'
-    const collection = phase === 'products' ? 'products' : 'merchant-sync-entries'
-    const result = await req.payload.find({
-      collection,
-      ...(phase === 'products' ? catalogSourceLocale : {}),
-      limit: 100,
-      sort: 'id',
-      depth: 0,
-      where: {
-        and: [
-          ...(phase === 'products' ? [publicProductWhere] : []),
-          ...(input.cursor ? [{ id: { greater_than: input.cursor } }] : []),
-        ],
-      },
-      overrideAccess: true,
-      req,
-    })
-    for (const doc of result.docs)
-      await queueMerchantProduct('productId' in doc ? doc.productId : doc.id, req)
-    if (result.hasNextPage || phase === 'products') {
-      await req.payload.jobs.queue({
-        task: 'reconcileMerchantProducts',
-        queue: 'merchant',
-        req,
-        input: result.hasNextPage
-          ? { phase, cursor: result.docs.at(-1)!.id }
-          : { phase: 'entries' },
-      })
-    }
-    return { output: { queued: result.docs.length } }
-  }),
-}
+  handler: async ({ input, req, job }) =>
+    withMerchantJobActivity(String(job.id), async () => ({
+      output: { queued: merchantEnabled() ? await reconcileMerchantPage(input, job, req) : 0 },
+    })),
