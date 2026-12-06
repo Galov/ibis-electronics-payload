@@ -151,3 +151,4 @@ export const merchantReconcileTask: TaskConfig<{
     withMerchantJobActivity(String(job.id), async () => ({
       output: { queued: merchantEnabled() ? await reconcileMerchantPage(input, job, req) : 0 },
     })),
+}
