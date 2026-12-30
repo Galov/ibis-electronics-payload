@@ -48,8 +48,8 @@ export function CartModal() {
         <OpenCartButton quantity={totalQuantity} />
       </SheetTrigger>
 
-      <SheetContent className="flex flex-col">
-        <SheetHeader>
+      <SheetContent className="h-dvh">
+        <SheetHeader className="shrink-0">
           <SheetTitle className="text-xl font-normal text-primary/85">
             <Text id="myCart" />
           </SheetTitle>
@@ -67,9 +67,9 @@ export function CartModal() {
             </p>
           </div>
         ) : (
-          <div className="flex grow px-2">
-            <div className="flex w-full flex-col justify-between">
-              <ul className="grow overflow-auto py-4">
+          <div className="flex min-h-0 flex-1 px-2">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <ul className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain py-4">
                 {cart?.items?.map((item, i) => {
                   const product = item.product
 
@@ -131,7 +131,7 @@ export function CartModal() {
                 })}
               </ul>
 
-              <div className="border-t border-black/5 px-2 pb-4 pt-5">
+              <div className="shrink-0 border-t border-black/5 px-2 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5">
                 <div className="text-sm text-primary/55">
                   {typeof cart?.subtotal === 'number' && (
                     <div className="mb-4 flex items-center justify-between">
