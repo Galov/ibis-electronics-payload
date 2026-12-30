@@ -48,7 +48,7 @@ export function CartModal() {
         <OpenCartButton quantity={totalQuantity} />
       </SheetTrigger>
 
-      <SheetContent className="h-dvh">
+      <SheetContent className="h-dvh w-full sm:max-w-md">
         <SheetHeader className="shrink-0">
           <SheetTitle className="text-xl font-normal text-primary/85">
             <Text id="myCart" />
@@ -69,7 +69,7 @@ export function CartModal() {
         ) : (
           <div className="flex min-h-0 flex-1 px-2">
             <div className="flex min-w-0 flex-1 flex-col">
-              <ul className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain py-4">
+              <ul className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 py-4">
                 {cart?.items?.map((item, i) => {
                   const product = item.product
 
@@ -84,12 +84,15 @@ export function CartModal() {
                       className="flex w-full flex-col border-b border-black/5 py-4 last:border-b-0"
                       key={i}
                     >
-                      <div className="relative flex w-full flex-row justify-between gap-3">
+                      <div className="relative flex flex-col gap-2 min-[25rem]:flex-row min-[25rem]:gap-3">
                         <div className="absolute left-12 top-0 z-40">
                           <DeleteItemButton item={item} />
                         </div>
-                        <ProductLink className="z-30 flex flex-1 flex-row gap-3" product={product}>
-                          <div className="relative h-16 w-16 overflow-hidden rounded-md border border-black/8 bg-white">
+                        <ProductLink
+                          className="z-30 flex min-w-0 gap-3 min-[25rem]:flex-1"
+                          product={product}
+                        >
+                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border border-black/8 bg-white">
                             {image?.url ? (
                               <Image
                                 alt={image.alt}
@@ -101,13 +104,11 @@ export function CartModal() {
                             ) : null}
                           </div>
 
-                          <div className="flex flex-1 flex-col text-base">
-                            <span className="text-sm leading-5 text-primary/80">
-                              {product?.title}
-                            </span>
-                          </div>
+                          <span className="min-w-0 text-sm leading-5 wrap-anywhere text-primary/80">
+                            {product.title}
+                          </span>
                         </ProductLink>
-                        <div className="flex h-16 flex-col justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-2 min-[25rem]:min-h-16 min-[25rem]:shrink-0 min-[25rem]:flex-col min-[25rem]:items-end">
                           {typeof price === 'number' && (
                             <Price
                               amount={price}
@@ -117,7 +118,7 @@ export function CartModal() {
                           )}
                           <div className="ml-auto flex h-8 flex-row items-center rounded-md border border-black/10 bg-white">
                             <EditItemQuantityButton item={item} type="minus" />
-                            <p className="w-6 text-center">
+                            <p className="min-w-6 px-1 text-center">
                               <span className="w-full text-sm text-primary/70">
                                 {item.quantity}
                               </span>
